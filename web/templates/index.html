@@ -2,27 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ title }}</title>
-  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <main class="container">
-    <h1>{{ title }}</h1>
-    <p>{{ message }}</p>
-    <button id="check-btn" type="button">Check API Health</button>
-    <pre id="result"></pre>
-  </main>
+  <h1>{{ title }}</h1>
+  <p id="status">Connecting...</p>
+  <div>Latest line: <strong id="latest">—</strong></div>
+  <pre id="log" style="max-height: 300px; overflow-y: auto;"></pre>
 
   <script>
-    const btn = document.getElementById("check-btn");
-    const result = document.getElementById("result");
+    const statusEl = document.getElementById("status");
+    const latestEl = document.getElementById("latest");
+    const logEl = document.getElementById("log");
 
-    btn.addEventListener("click", async () => {
-      const res = await fetch("/api/health");
-      const data = await res.json();
-      result.textContent = JSON.stringify(data, null, 2);
-    });
+    const source = new EventSource("/api/serial/stream");
+
+    source.onopen = () => {
+      statusEl.textContent = "Live stream connected";
+    };
+
+    source.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.error) {
+        statusEl.textContent = "Serial error: " + data.error;
+        return;
+      }
+      statusEl.textContent = "Live stream connected";
+      if (data.line) {
+        latestEl.textContent = data.line;
+        logEl.textContent += data.line + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    };
+
+    source.onerror = () => {
+      statusEl.textContent = "Stream disconnected (retrying...)";
+    };
   </script>
 </body>
 </html>
