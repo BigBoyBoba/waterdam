@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <button id="check-btn" type="button">Check API Health</button>
+    <pre id="result"></pre>
+  </main>
+
+  <script>
+    const btn = document.getElementById("check-btn");
+    const result = document.getElementById("result");
+
+    btn.addEventListener("click", async () => {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      result.textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>
